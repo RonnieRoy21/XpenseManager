@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="finflow-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF" />
+      <stop offset="50%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFFFFF" />
+
+  
+  <g fill="url(#finflow-grad)">
+    
+    <path d="M 19 31.5 C 19 18 25 14 37 14 L 47 14 C 47 21 43 24 35 24 L 29 24 C 24 24 21 27 19 31.5 Z" />
+    
+    
+    <path d="M 19 37.5 C 19 30 23 27 30 27 L 41 27 C 41 34 37 37 30 37 L 28 37 L 28 42 C 28 48 24 51 19 51 Z" />
+  </g>
+</svg>
