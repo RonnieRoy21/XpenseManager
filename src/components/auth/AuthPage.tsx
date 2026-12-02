@@ -57,7 +57,7 @@ function AuthPage({ error, busy, onLogin, onRegister }: AuthPageProps) {
             <section className="auth-story">
                 <div className="auth-brand">
                     <span className="brand-mark"><Icon name="wallet" size={22} /></span>
-                    <span>xpense<span className="brand-light">manager</span></span>
+                    <span>My<span className="brand-light">Auditor</span></span>
                 </div>
                 <div className="story-copy">
                     <span className="auth-kicker">A CLEARER VIEW OF YOUR MONEY</span>
@@ -190,12 +190,12 @@ function AuthPage({ error, busy, onLogin, onRegister }: AuthPageProps) {
                     </form>
 
                     <p className="auth-privacy">
-                        Your password is used only to authenticate with XpenseManager.
+                        Your password is used only to authenticate with MyAuditor.
                     </p>
                 </div>
                 <div className="auth-mobile-brand">
                     <span className="brand-mark"><Icon name="wallet" size={20} /></span>
-                    xpense<span className="brand-light">manager</span>
+                    My<span className="brand-light">Auditor</span>
                 </div>
             </section>
         </main>

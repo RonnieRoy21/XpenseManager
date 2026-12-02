@@ -54,7 +54,7 @@ export function AppLayout({
             <aside className="budget-sidebar">
                 <div className="brand">
                     <span className="brand-mark"><Icon name="wallet" size={22} /></span>
-                    <span>xpense<span className="brand-light">manager</span></span>
+                    <span>My<span className="brand-light">Auditor</span></span>
                 </div>
                 <div className="sidebar-label">WORKSPACE</div>
                 <nav className="workspace-nav" aria-label="Main navigation">

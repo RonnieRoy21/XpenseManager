@@ -1,4 +1,4 @@
-# XpenseManager Web
+# MyAuditor
 
 A modular React and TypeScript frontend for the XpenseManager API. The browser
 communicates with the backend; Supabase credentials and database access remain
@@ -45,6 +45,14 @@ npm run preview
 ```
 
 The production files are written to `dist/`.
+
+## Install as a PWA
+
+The production build includes an installable web app manifest and service worker.
+Serve it over HTTPS, or use `npm run preview` on localhost, then choose
+**Install MyAuditor** from the browser menu. The service worker caches the
+app shell and static assets only; financial API responses are not cached, so
+sign-in and account data still require a network connection.
 
 ## Deploy as a Render Static Site
 
