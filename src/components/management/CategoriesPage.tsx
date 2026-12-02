@@ -26,6 +26,7 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 export function CategoriesPage({ config, userId }: Props) {
+    const currentUserId = userId.trim();
     const [categories, setCategories] = useState<ManagementCategory[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -36,6 +37,10 @@ export function CategoriesPage({ config, userId }: Props) {
     const [deleting, setDeleting] = useState<ManagementCategory | null>(null);
     const [formOpen, setFormOpen] = useState(false);
     const [form, setForm] = useState<CategoryFormState>(EMPTY_FORM);
+
+    function canManageCategory(category: ManagementCategory): boolean {
+        return currentUserId !== '' && category.user_id === currentUserId;
+    }
 
     const loadCategories = useCallback(async () => {
         if (!config.token.trim()) {
@@ -68,6 +73,10 @@ export function CategoriesPage({ config, userId }: Props) {
     }
 
     function startEdit(category: ManagementCategory) {
+        if (!canManageCategory(category)) {
+            setActionError('You can only edit categories you created.');
+            return;
+        }
         setEditing(category);
         setFormOpen(true);
         setForm({
@@ -85,6 +94,10 @@ export function CategoriesPage({ config, userId }: Props) {
         setActionError('');
         if (!config.token.trim()) {
             setActionError('An API token is required to save categories.');
+            return;
+        }
+        if (editing && !canManageCategory(editing)) {
+            setActionError('You can only edit categories you created.');
             return;
         }
         if (!editing && !userId.trim()) {
@@ -131,6 +144,11 @@ export function CategoriesPage({ config, userId }: Props) {
 
     async function removeCategory() {
         if (!deleting) return;
+        if (!canManageCategory(deleting)) {
+            setDeleting(null);
+            setActionError('You can only delete categories you created.');
+            return;
+        }
         setActionError('');
         setSaving(true);
         try {
@@ -250,16 +268,24 @@ export function CategoriesPage({ config, userId }: Props) {
                                 {category.category_type && <p>{category.category_type}</p>}
                             </div>
                             <div className="management-card-actions">
-                                <button className="management-button" type="button" onClick={() => startEdit(category)}>
-                                    Edit
-                                </button>
-                                <button
-                                    className="management-button management-button--danger"
-                                    type="button"
-                                    onClick={() => { setDeleting(category); setActionError(''); }}
-                                >
-                                    Delete
-                                </button>
+                                {canManageCategory(category) ? (
+                                    <>
+                                        <button className="management-button" type="button" onClick={() => startEdit(category)}>
+                                            Edit
+                                        </button>
+                                        <button
+                                            className="management-button management-button--danger"
+                                            type="button"
+                                            onClick={() => { setDeleting(category); setActionError(''); }}
+                                        >
+                                            Delete
+                                        </button>
+                                    </>
+                                ) : (
+                                    <span className="management-muted">
+                                        {category.user_id === null ? 'Default category' : 'Not owned by you'}
+                                    </span>
+                                )}
                             </div>
                             {deleting?.id === category.id && (
                                 <div className="management-confirm" role="group" aria-label={`Confirm deleting ${category.category_name}`}>

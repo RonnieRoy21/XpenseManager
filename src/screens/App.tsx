@@ -85,7 +85,11 @@ function AppContent() {
             break;
         case 'insights':
             screen = (
-                <InsightsPage config={config} profileEmail={profile.email} />
+                <InsightsPage
+                    config={config}
+                    profileEmail={profile.email}
+                    currency={profile.currency}
+                />
             );
             break;
         case 'settings':

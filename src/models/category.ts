@@ -1,5 +1,6 @@
 export type ManagementCategory = {
     id: number | string;
+    user_id: string | null;
     category_name: string;
     category_color: string;
     category_icon: string;
@@ -31,11 +32,16 @@ export function parseManagementCategory(value: unknown): ManagementCategory {
     const color = item.category_color ?? item.color;
     const icon = item.category_icon ?? item.icon;
     const type = item.category_type ?? item.categoryType ?? item.type;
+    const userId = item.user_id;
     if (typeof name !== 'string' || typeof color !== 'string' || typeof icon !== 'string') {
         throw new Error('The API returned a category with incomplete details.');
     }
+    if (userId !== undefined && userId !== null && typeof userId !== 'string') {
+        throw new Error('The API returned a category with an invalid user ID.');
+    }
     return {
         id: parseId(item.id ?? item.category_id),
+        user_id: typeof userId === 'string' ? userId : null,
         category_name: name,
         category_color: color,
         category_icon: icon,

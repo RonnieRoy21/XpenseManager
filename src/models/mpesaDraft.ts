@@ -15,8 +15,10 @@ export type MpesaDraft = {
 
 export type MpesaDraftInput = Omit<
     MpesaDraft,
-    'id' | 'user_id' | 'transaction_id' | 'status'
->;
+    'id' | 'user_id' | 'transaction_id' | 'status' | 'suggested_category_id'
+> & {
+    suggested_category_id: number;
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -50,6 +52,7 @@ export function parseMpesaDraft(value: unknown): MpesaDraft {
         typeof value.occurred_at !== 'string' ||
         typeof value.status !== 'string' ||
         (value.direction !== 'sent' && value.direction !== 'received') ||
+        !(typeof value.transaction_id === 'number' || typeof value.transaction_id === 'string') ||
         !(typeof value.suggested_category_id === 'number' ||
             value.suggested_category_id === null)
     ) {
@@ -59,7 +62,7 @@ export function parseMpesaDraft(value: unknown): MpesaDraft {
         id: numberField(value.id, 'id'),
         user_id: value.user_id,
         mpesa_code: value.mpesa_code,
-        amount: numberField(value.amount, 'amount', false),
+        amount: numberField(value.amount, 'amount'),
         direction: value.direction,
         counterparty: value.counterparty,
         occurred_at: value.occurred_at,

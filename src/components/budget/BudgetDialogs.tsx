@@ -36,6 +36,7 @@ export function BudgetFormDialog({
     open,
     editing,
     categories,
+    categoriesLoading,
     month,
     saving,
     error,
@@ -45,6 +46,7 @@ export function BudgetFormDialog({
     open: boolean;
     editing: Budget | null;
     categories: Category[];
+    categoriesLoading: boolean;
     month: string;
     saving: boolean;
     error: string;
@@ -52,11 +54,9 @@ export function BudgetFormDialog({
     onSave: (input: BudgetInput) => void;
 }) {
     const [categoryId, setCategoryId] = useState(() =>
-        editing
+        editing && categories.some((category) => category.id === editing.category_id)
             ? String(editing.category_id)
-            : categories[0]
-              ? String(categories[0].id)
-              : '',
+            : '',
     );
     const [amount, setAmount] = useState(() => editing ? String(editing.limit_amount) : '');
     const [budgetMonth, setBudgetMonth] = useState(() =>
@@ -69,10 +69,12 @@ export function BudgetFormDialog({
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setValidationError('');
-        const parsedCategoryId = Number(categoryId);
+        const selectedCategory = categories.find(
+            (category) => String(category.id) === categoryId,
+        );
         const parsedAmount = Number(amount);
-        if (!Number.isInteger(parsedCategoryId) || parsedCategoryId < 0) {
-            setValidationError('Enter a valid category ID.');
+        if (!selectedCategory) {
+            setValidationError('Select one of your available categories.');
             return;
         }
         if (!Number.isInteger(parsedAmount) || parsedAmount <= 0) {
@@ -84,7 +86,7 @@ export function BudgetFormDialog({
             return;
         }
         onSave({
-            categoryId: parsedCategoryId,
+            categoryId: selectedCategory.id,
             amount: parsedAmount,
             month: budgetMonth,
         });
@@ -105,32 +107,26 @@ export function BudgetFormDialog({
             <form className="modal-form" onSubmit={submit}>
                 <label className="form-field">
                     <span>Category</span>
-                    {categories.length ? (
-                        <select
-                            value={categoryId}
-                            onChange={(event) => setCategoryId(event.target.value)}
-                            required
-                        >
-                            <option value="" disabled>Select a category</option>
-                            {editing && !categories.some((category) => category.id === editing.category_id) && (
-                                <option value={editing.category_id}>Category {editing.category_id}</option>
-                            )}
-                            {categories.map((category) => (
-                                <option key={category.id} value={category.id}>{category.name}</option>
-                            ))}
-                        </select>
-                    ) : (
-                        <input
-                            type="number"
-                            min="0"
-                            step="1"
-                            value={categoryId}
-                            onChange={(event) => setCategoryId(event.target.value)}
-                            placeholder="Enter category ID"
-                            required
-                        />
+                    <select
+                        value={categoryId}
+                        onChange={(event) => setCategoryId(event.target.value)}
+                        disabled={categoriesLoading || categories.length === 0}
+                        required
+                    >
+                        <option value="" disabled>
+                            {categoriesLoading ? 'Loading categories…' : 'Select a category'}
+                        </option>
+                        {categories.map((category) => (
+                            <option key={category.id} value={category.id}>{category.name}</option>
+                        ))}
+                    </select>
+                    {categories.length === 0 && (
+                        <small>
+                            {categoriesLoading
+                                ? 'Loading available categories…'
+                                : 'No categories are available. Create a category or refresh the page.'}
+                        </small>
                     )}
-                    {!categories.length && <small>Category names are unavailable; enter the category ID from your API.</small>}
                 </label>
                 <label className="form-field">
                     <span>Monthly limit</span>
@@ -161,7 +157,11 @@ export function BudgetFormDialog({
                 )}
                 <div className="modal-actions">
                     <button className="secondary-button" type="button" onClick={onClose}>Cancel</button>
-                    <button className="primary-button" type="submit" disabled={saving}>
+                    <button
+                        className="primary-button"
+                        type="submit"
+                        disabled={saving || categoriesLoading || categories.length === 0}
+                    >
                         {saving ? 'Saving…' : editing ? 'Save changes' : 'Create budget'}
                     </button>
                 </div>

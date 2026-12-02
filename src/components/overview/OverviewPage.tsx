@@ -6,6 +6,7 @@ import {
     type OverviewData,
     type OverviewTransaction,
 } from '../../services/overviewService';
+import { calculateFinancialOutlook } from '../../services/financialOutlook';
 import type { AppSection } from '../layout/AppLayout';
 import { Icon } from '../budget/icons';
 
@@ -59,11 +60,31 @@ export default function OverviewPage({
         () => data?.budgets.filter((budget) => monthKey(budget.budget_month) === currentMonth) ?? [],
         [currentMonth, data],
     );
+    const outlookResult = useMemo(() => {
+        if (!data) return { outlook: null, error: '' };
+        try {
+            return { outlook: calculateFinancialOutlook(data, currentMonth), error: '' };
+        } catch (outlookError) {
+            return {
+                outlook: null,
+                error: outlookError instanceof Error
+                    ? outlookError.message
+                    : 'Unable to calculate your financial outlook.',
+            };
+        }
+    }, [currentMonth, data]);
+    const outlook = outlookResult.outlook;
+    const urgentGoalCount = outlook?.goals.filter(
+        (goal) => goal.status === 'urgent' || goal.status === 'overdue',
+    ).length ?? 0;
+    const behindGoalCount = outlook?.goals.filter((goal) => goal.status === 'behind').length ?? 0;
+    const monthlyExpenses = monthlyTransactions.filter(
+        (transaction) => transaction.transaction_type === 'expense',
+    );
     const income = monthlyTransactions
         .filter((transaction) => transaction.transaction_type === 'income')
         .reduce((sum, transaction) => sum + transaction.transaction_amount, 0);
-    const expenses = monthlyTransactions
-        .filter((transaction) => transaction.transaction_type === 'expense')
+    const expenses = monthlyExpenses
         .reduce((sum, transaction) => sum + transaction.transaction_amount, 0);
     const planned = monthlyBudgets.reduce((sum, budget) => sum + budget.limit_amount, 0);
     const categoryNames = new Map(data?.categories.map((category) => [category.id, category.name]) ?? []);
@@ -111,6 +132,11 @@ export default function OverviewPage({
                     </button>
                 </div>
             )}
+            {outlookResult.error && (
+                <div className="alert alert-error" role="alert">
+                    <span>{outlookResult.error}</span>
+                </div>
+            )}
 
             <section className="summary-grid overview-summary" aria-label="Monthly overview">
                 <article className="summary-card summary-primary">
@@ -133,10 +159,10 @@ export default function OverviewPage({
                 <article className="summary-card">
                     <div className="summary-topline">
                         <span className="summary-icon summary-icon-peach">↗</span>
-                        <span className="summary-caption">SPENDING THIS MONTH</span>
+                        <span className="summary-caption">OUTGOING THIS MONTH</span>
                     </div>
                     <div className="summary-value">{loading || !data ? '—' : amount(expenses, profile.currency)}</div>
-                    <div className="summary-foot">{data ? `${monthlyTransactions.length} transactions` : 'Transaction totals'}</div>
+                    <div className="summary-foot">{data ? `From ${monthlyExpenses.length} outgoing transactions` : 'Transaction totals'}</div>
                 </article>
             </section>
 
@@ -176,6 +202,52 @@ export default function OverviewPage({
                             <button type="button" onClick={() => onNavigate('drafts')}><span>▣</span> Review M-Pesa drafts <b>→</b></button>
                         </div>
                     </article>
+                    <article className="budget-panel overview-outlook-card">
+                        <div className="panel-heading">
+                            <div>
+                                <h2>Monthly outlook</h2>
+                                <p>Scheduled cash flow and goals</p>
+                            </div>
+                            <button className="text-button" type="button" onClick={() => onNavigate('insights')}>
+                                Insights
+                            </button>
+                        </div>
+                        {loading || !outlook ? (
+                            <div className="overview-outlook-loading">
+                                {loading ? 'Loading outlook…' : 'Outlook unavailable'}
+                            </div>
+                        ) : (
+                            <div className="overview-outlook-body">
+                                <span className="overview-outlook-label">ESTIMATED REMAINING THIS MONTH</span>
+                                <strong className={outlook.projectedRemaining < 0 ? 'overview-outlook-negative' : ''}>
+                                    {amount(outlook.projectedRemaining, profile.currency)}
+                                </strong>
+                                <div className="overview-outlook-lines">
+                                    <p>
+                                        <span>Future recurring income</span>
+                                        <b>{amount(outlook.futureRecurringIncome, profile.currency)}</b>
+                                    </p>
+                                    <p>
+                                        <span>Scheduled bills</span>
+                                        <b>{amount(outlook.pendingBillsTotal, profile.currency)}</b>
+                                    </p>
+                                    <p>
+                                        <span>Budget room</span>
+                                        <b>{amount(outlook.budgetRemaining, profile.currency)}</b>
+                                    </p>
+                                </div>
+                                <p className="overview-goal-status">
+                                    {urgentGoalCount > 0
+                                        ? `${urgentGoalCount} goal${urgentGoalCount === 1 ? '' : 's'} need urgent attention.`
+                                        : behindGoalCount > 0
+                                            ? 'Some goals are behind their required contribution pace.'
+                                            : outlook.goals.length
+                                                ? 'Your goals are on pace for their deadlines.'
+                                                : 'No savings goals set yet.'}
+                                </p>
+                            </div>
+                        )}
+                    </article>
                     <article className="goal-highlight">
                         <div className="goal-highlight-top">
                             <span className="goal-highlight-icon">◎</span>
@@ -189,7 +261,7 @@ export default function OverviewPage({
             </section>
 
             <p className="page-footnote">
-                Overview totals are calculated from the budget and transaction records returned by your API.
+                The monthly outlook is an estimate based on recorded transactions, recurring schedules, budget limits, and recent goal contributions.
             </p>
         </div>
     );

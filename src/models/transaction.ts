@@ -8,6 +8,7 @@ export type Transaction = {
     transaction_receipt_url: string;
     transaction_source: string;
     transaction_mpesa_code: string;
+    recurring_rule_id: number | null;
 };
 
 export type TransactionInput = {
@@ -45,6 +46,7 @@ export function parseTransaction(value: unknown): Transaction {
     const receiptUrl = item.transaction_receipt_url ?? '';
     const source = item.transaction_source ?? 'manual';
     const mpesaCode = item.transaction_mpesa_code ?? '';
+    const recurringRuleId = item.recurring_rule_id;
     if (
         typeof note !== 'string' ||
         typeof receiptUrl !== 'string' ||
@@ -63,11 +65,15 @@ export function parseTransaction(value: unknown): Transaction {
         transaction_receipt_url: receiptUrl,
         transaction_source: source,
         transaction_mpesa_code: mpesaCode,
+        recurring_rule_id: recurringRuleId === null || recurringRuleId === undefined
+            ? null
+            : numericField(recurringRuleId, 'recurring rule id'),
     };
 }
 
 export function parseTransactions(value: unknown): Transaction[] {
-    let items = value;
+    if (value === null || value === undefined) return [];
+    let items: unknown = value;
     if (isRecord(value)) {
         items = value.transactions ?? value.data ?? value.items;
     }

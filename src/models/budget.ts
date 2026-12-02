@@ -8,6 +8,7 @@ export type Budget = {
 export type Category = {
     id: number;
     name: string;
+    user_id: string | null;
 };
 
 export type BudgetInput = {
@@ -58,6 +59,7 @@ export function parseBudget(value: unknown): Budget {
 }
 
 export function parseBudgets(value: unknown): Budget[] {
+    if (value === null || value === undefined) return [];
     return listFromResponse(value, 'budgets').map(parseBudget);
 }
 
@@ -68,9 +70,17 @@ export function parseCategories(value: unknown): Category[] {
         }
         const id = item.id ?? item.category_id;
         const name = item.name ?? item.category_name ?? item.title;
+        const userId = item.user_id;
         if (typeof name !== 'string' || name.trim() === '') {
             throw new Error('The API returned a category without a name.');
         }
-        return { id: numberField(id, 'category id'), name: name.trim() };
+        if (userId !== undefined && userId !== null && typeof userId !== 'string') {
+            throw new Error('The API returned a category with an invalid user ID.');
+        }
+        return {
+            id: numberField(id, 'category id'),
+            name: name.trim(),
+            user_id: typeof userId === 'string' ? userId : null,
+        };
     });
 }

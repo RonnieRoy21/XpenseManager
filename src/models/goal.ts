@@ -72,9 +72,18 @@ export function parseGoal(value: unknown): Goal {
 }
 
 export function parseGoals(value: unknown): Goal[] {
-    let items = value;
+    if (value === null) return [];
+
+    let items: unknown = value;
     if (isRecord(value)) {
-        items = value.goals ?? value.data ?? value.items;
+        const collection = value.goals ?? value.data ?? value.items;
+        if (
+            (collection === null || collection === undefined) &&
+            ('goals' in value || 'data' in value || 'items' in value)
+        ) {
+            return [];
+        }
+        items = collection;
     }
     if (!Array.isArray(items)) {
         throw new Error('The API returned an unexpected goals list.');

@@ -181,6 +181,380 @@
     overflow-wrap: anywhere;
 }
 
+.outlook-content {
+    display: grid;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.outlook-metrics {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.outlook-metrics article {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #edf0ed;
+    border-radius: 9px;
+    background: #fbfcfa;
+}
+
+.outlook-metrics article span,
+.goal-pace-grid span {
+    display: block;
+    color: #95a097;
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: 0.55px;
+}
+
+.outlook-metrics article strong {
+    margin-top: 6px;
+    display: block;
+    color: #42644b;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.outlook-metrics .metric-negative strong {
+    color: #b75f53;
+}
+
+.outlook-formula,
+.outlook-disclaimer {
+    margin: 12px 20px 17px;
+    color: #8a968d;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.forecast-chart {
+    min-width: 660px;
+    min-height: 195px;
+    padding: 13px 20px 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(90px, 1fr));
+    gap: 10px;
+    overflow-x: auto;
+}
+
+.forecast-panel {
+    overflow: hidden;
+}
+
+.forecast-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.forecast-bars {
+    width: 100%;
+    height: 115px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    border-bottom: 1px solid #e8ede8;
+}
+
+.forecast-bar {
+    width: min(24px, 35%);
+    min-height: 0;
+    border-radius: 5px 5px 0 0;
+}
+
+.forecast-income {
+    background: #78a981;
+}
+
+.forecast-expense {
+    background: #dfa17e;
+}
+
+.forecast-column > strong {
+    color: #657369;
+    font-size: 9px;
+}
+
+.forecast-column small {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 8px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.forecast-income-text {
+    color: #558461;
+}
+
+.forecast-expense-text {
+    color: #b97557;
+}
+
+.forecast-legend {
+    padding: 10px 20px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #829087;
+    font-size: 9px;
+}
+
+.forecast-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forecast-legend i {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+.forecast-income-dot {
+    background: #78a981;
+}
+
+.forecast-expense-dot {
+    background: #dfa17e;
+}
+
+.outlook-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 15px;
+}
+
+.outlook-list {
+    padding: 0 20px 12px;
+}
+
+.budget-progress-row {
+    padding: 12px 0;
+    border-top: 1px solid #f0f2f0;
+}
+
+.outlook-row-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #56655a;
+    font-size: 10px;
+}
+
+.outlook-row-heading strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.outlook-row-heading span {
+    flex: 0 0 auto;
+    color: #7d897f;
+    font-variant-numeric: tabular-nums;
+}
+
+.outlook-progress-track {
+    height: 7px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #edf1ed;
+}
+
+.outlook-progress-track > span {
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+    background: #77a47c;
+}
+
+.outlook-progress-track > span.progress-over {
+    background: #d3866d;
+}
+
+.budget-progress-row > small {
+    margin-top: 5px;
+    display: block;
+    color: #849087;
+    font-size: 9px;
+    text-align: right;
+}
+
+.budget-progress-row > small.outlook-over-budget {
+    color: #b75f53;
+}
+
+.bill-row {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-top: 1px solid #f0f2f0;
+}
+
+.bill-date {
+    width: 61px;
+    flex: 0 0 auto;
+    color: #77877b;
+    font-size: 9px;
+}
+
+.bill-details {
+    min-width: 0;
+    flex: 1;
+}
+
+.bill-details strong,
+.bill-details small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bill-details strong,
+.bill-row > strong {
+    color: #56655a;
+    font-size: 10px;
+}
+
+.bill-details small {
+    margin-top: 3px;
+    color: #97a198;
+    font-size: 8px;
+}
+
+.bill-row > strong {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.outlook-empty {
+    padding: 24px 20px;
+    color: #909b92;
+    font-size: 10px;
+    text-align: center;
+}
+
+.goal-outlook-list {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.goal-outlook-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e9eee8;
+    border-radius: 10px;
+    background: #fcfdfb;
+}
+
+.goal-outlook-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 9px;
+}
+
+.goal-outlook-header h3 {
+    margin: 0;
+    color: #4a5b4e;
+    font-size: 12px;
+}
+
+.goal-outlook-header p {
+    margin: 4px 0 0;
+    color: #8e9a90;
+    font-size: 9px;
+}
+
+.goal-status-badge {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border-radius: 10px;
+    background: #eaf2e9;
+    color: #527a57;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.goal-status-badge.goal-status-urgent,
+.goal-status-badge.goal-status-overdue {
+    background: #fae9e5;
+    color: #a64e43;
+}
+
+.goal-status-badge.goal-status-behind {
+    background: #fff1df;
+    color: #9c6c2e;
+}
+
+.goal-status-badge.goal-status-approaching {
+    background: #f7f1df;
+    color: #8b753a;
+}
+
+.goal-progress-track {
+    margin-top: 14px;
+}
+
+.goal-progress-labels {
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #829087;
+    font-size: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.goal-progress-labels span:last-child {
+    text-align: right;
+}
+
+.goal-pace-grid {
+    margin-top: 13px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.goal-pace-grid strong {
+    margin-top: 5px;
+    display: block;
+    color: #526457;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.goal-advice {
+    margin: 11px 0 0;
+    color: #728176;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.goal-advice-urgent {
+    color: #a45145;
+    font-weight: 650;
+}
+
 .nav-glyph {
     font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
 }
@@ -379,6 +753,72 @@
     padding-left: 4px;
 }
 
+.overview-outlook-card .panel-heading {
+    align-items: center;
+}
+
+.overview-outlook-loading {
+    padding: 18px;
+    color: #96a098;
+    font-size: 10px;
+    text-align: center;
+}
+
+.overview-outlook-body {
+    padding: 0 18px 15px;
+}
+
+.overview-outlook-label {
+    color: #95a097;
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+.overview-outlook-body > strong {
+    margin-top: 4px;
+    display: block;
+    color: #3e6348;
+    font-size: 23px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.overview-outlook-body > strong.overview-outlook-negative {
+    color: #b75f53;
+}
+
+.overview-outlook-lines {
+    margin-top: 12px;
+    padding-top: 7px;
+    border-top: 1px solid #edf0ed;
+}
+
+.overview-outlook-lines p {
+    margin: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #849087;
+    font-size: 9px;
+}
+
+.overview-outlook-lines b {
+    color: #58675c;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.overview-goal-status {
+    margin: 10px 0 0;
+    padding: 8px;
+    border-radius: 7px;
+    background: #f3f6f1;
+    color: #657568;
+    font-size: 9px;
+    line-height: 1.4;
+}
+
 @media (max-width: 820px) {
     .settings-grid {
         grid-template-columns: 1fr;
@@ -390,6 +830,18 @@
 
     .overview-grid {
         grid-template-columns: 1fr;
+    }
+
+    .outlook-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .goal-outlook-list {
+        grid-template-columns: 1fr;
+    }
+
+    .outlook-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -416,5 +868,19 @@
     .insights-controls {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .outlook-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .outlook-row-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .goal-pace-grid {
+        grid-template-columns: 1fr;
     }
 }

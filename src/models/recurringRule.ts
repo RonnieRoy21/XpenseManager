@@ -1,11 +1,11 @@
-export type RecurringRuleType = 'income' | 'expense';
+export type RecurringRuleType = 'income' | 'expenses';
 export type RecurringFrequency = 'daily' | 'weekly' | 'monthly';
 
 export type RecurringRule = {
     id: number;
     user_id: string;
     category_id: number;
-    rule_type: RecurringRuleType;
+    type: RecurringRuleType;
     amount: number;
     note: string;
     frequency: RecurringFrequency;
@@ -49,7 +49,7 @@ export function parseRecurringRule(value: unknown): RecurringRule {
         !(typeof value.end_date === 'string' || value.end_date === null) ||
         typeof value.next_run_date !== 'string' ||
         typeof value.active !== 'boolean' ||
-        (value.rule_type !== 'income' && value.rule_type !== 'expense') ||
+        (value.type !== 'income' && value.type !== 'expenses') ||
         (value.frequency !== 'daily' &&
             value.frequency !== 'weekly' &&
             value.frequency !== 'monthly')
@@ -60,7 +60,7 @@ export function parseRecurringRule(value: unknown): RecurringRule {
         id: numberField(value.id, 'id'),
         user_id: value.user_id,
         category_id: numberField(value.category_id, 'category_id'),
-        rule_type: value.rule_type,
+        type: value.type,
         amount: numberField(value.amount, 'amount', false),
         note: value.note,
         frequency: value.frequency,
@@ -72,5 +72,6 @@ export function parseRecurringRule(value: unknown): RecurringRule {
 }
 
 export function parseRecurringRules(value: unknown): RecurringRule[] {
+    if (value === null || value === undefined) return [];
     return listFromResponse(value).map(parseRecurringRule);
 }

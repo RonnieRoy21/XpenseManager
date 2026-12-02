@@ -301,6 +301,7 @@ export function BudgetView(props: BudgetViewProps) {
                     open
                     editing={editing}
                     categories={categories}
+                    categoriesLoading={loading}
                     month={selectedMonth}
                     saving={saving}
                     error={actionError}

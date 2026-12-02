@@ -14,6 +14,8 @@ import type { ApiConfig } from '../models/budget';
 export const DEFAULT_API_URL =
     'https://xpensemanager-qkyn.onrender.com';
 
+const API_BASE_URL = import.meta.env.DEV ? '' : DEFAULT_API_URL;
+
 const TOKEN_STORAGE_KEY = 'xpensemanager_access_token';
 const USER_STORAGE_KEY = 'xpensemanager_user_id';
 
@@ -45,7 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     );
     const [authError, setAuthError] = useState('');
     const config = useMemo<ApiConfig>(
-        () => ({ baseUrl: DEFAULT_API_URL, token }),
+        () => ({ baseUrl: API_BASE_URL, token }),
         [token],
     );
 
@@ -71,7 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const login = useCallback(
         async (email: string, password: string) => {
             setAuthError('');
-            const result = await signIn(DEFAULT_API_URL, email, password);
+            const result = await signIn(API_BASE_URL, email, password);
             sessionStorage.setItem(TOKEN_STORAGE_KEY, result.token);
             if (result.user.user_id) {
                 localStorage.setItem(USER_STORAGE_KEY, result.user.user_id);
@@ -86,7 +88,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const register = useCallback(
         async (input: SignUpInput) => {
             setAuthError('');
-            return signUp(DEFAULT_API_URL, input);
+            return signUp(API_BASE_URL, input);
         },
         [],
     );

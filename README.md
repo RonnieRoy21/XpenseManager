@@ -11,7 +11,8 @@ on the server.
 - Transaction create, list, detail, edit, and delete, with receipt upload and viewing.
 - Budget and category management.
 - Savings goals and contributions.
-- Recurring rules and M-Pesa draft submission, confirmation, and deletion.
+- Recurring rules and M-Pesa drafts; confirming a draft creates a transaction
+  using its selected category and M-Pesa details.
 - Insights, report requests, profile and API settings, notification controls, and
   service health checks.
 

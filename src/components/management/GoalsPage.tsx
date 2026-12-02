@@ -123,8 +123,8 @@ export function GoalsPage({ config, userId }: Props) {
             setActionError('An API token is required to add a contribution.');
             return;
         }
-        if (!Number.isFinite(amount) || amount <= 0) {
-            setActionError('Enter a contribution amount greater than zero.');
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
+            setActionError('Enter a positive whole-number contribution amount.');
             return;
         }
         if (!contribution.date) {
@@ -246,7 +246,7 @@ export function GoalsPage({ config, userId }: Props) {
                 <p className="management-muted" role="status">Loading goals…</p>
             ) : goals.length === 0 && !loadError ? (
                 <section className="management-empty">
-                    <h2>No goals yet</h2>
+                    <h2>No goals have been set yet</h2>
                     <p>Create a savings goal to start tracking progress.</p>
                 </section>
             ) : (
@@ -255,16 +255,35 @@ export function GoalsPage({ config, userId }: Props) {
                         const categoryContext = goal.category_id == null
                             ? undefined
                             : categoryNames.get(String(goal.category_id));
+                        const savedAmount = goal.current_amount ?? 0;
+                        const progressValue = Math.min(
+                            Math.max(savedAmount, 0),
+                            goal.target_amount,
+                        );
+                        const progressPercent = goal.target_amount > 0
+                            ? Math.round((progressValue / goal.target_amount) * 100)
+                            : 0;
                         return (
                             <li className="management-card management-goal-card" key={String(goal.id)}>
                                 <div className="management-card-copy">
                                     <h2>{goal.name}</h2>
                                     {categoryContext && <p>Category: {categoryContext}</p>}
-                                    <p>Target: {formatAmount(goal.target_amount)}</p>
+                                    <div className="management-goal-progress">
+                                        <div className="management-goal-progress-label">
+                                            <span>
+                                                {formatAmount(savedAmount)} of {formatAmount(goal.target_amount)} saved
+                                            </span>
+                                            <span>{progressPercent}%</span>
+                                        </div>
+                                        <progress
+                                            max={goal.target_amount}
+                                            value={progressValue}
+                                            aria-label={`${goal.name} progress`}
+                                        >
+                                            {progressPercent}%
+                                        </progress>
+                                    </div>
                                     <p>Deadline: <time dateTime={goal.deadline}>{goal.deadline}</time></p>
-                                    {typeof goal.current_amount === 'number' && (
-                                        <p>Saved: {formatAmount(goal.current_amount)}</p>
-                                    )}
                                 </div>
                                 <div className="management-card-actions">
                                     <button
@@ -293,8 +312,8 @@ export function GoalsPage({ config, userId }: Props) {
                                             <input
                                                 required
                                                 type="number"
-                                                min="0.01"
-                                                step="0.01"
+                                                min="1"
+                                                step="1"
                                                 value={contribution.amount}
                                                 onChange={(event) => setContribution({ ...contribution, amount: event.target.value })}
                                             />

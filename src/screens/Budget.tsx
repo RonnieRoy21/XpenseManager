@@ -42,24 +42,37 @@ function Budget({
     const [deleting, setDeleting] = useState<Budget | null>(null);
 
     const loadData = useCallback(async () => {
-        try {
-            const [nextBudgets, nextCategories] = await Promise.all([
-                getBudgets(config),
-                getCategories(config),
-            ]);
-            setBudgets(nextBudgets);
-            setCategories(nextCategories);
-            setLoadError('');
-        } catch (error) {
-            setLoadError(
-                error instanceof Error
-                    ? error.message
-                    : 'Unable to load budgets.'
+        const [budgetsResult, categoriesResult] = await Promise.allSettled([
+            getBudgets(config),
+            getCategories(config),
+        ]);
+        const errors: string[] = [];
+        if (budgetsResult.status === 'fulfilled') {
+            setBudgets(budgetsResult.value);
+        } else {
+            errors.push(
+                budgetsResult.reason instanceof Error
+                    ? budgetsResult.reason.message
+                    : 'Unable to load budgets.',
             );
-        } finally {
-            setLoading(false);
         }
-    }, [config]);
+        if (categoriesResult.status === 'fulfilled') {
+            setCategories(
+                categoriesResult.value.filter(
+                    (category) => category.user_id === null || category.user_id === userId,
+                ),
+            );
+        } else {
+            setCategories([]);
+            errors.push(
+                categoriesResult.reason instanceof Error
+                    ? categoriesResult.reason.message
+                    : 'Unable to load categories.',
+            );
+        }
+        setLoadError(errors.join(' '));
+        setLoading(false);
+    }, [config, userId]);
 
     useEffect(() => {
         void Promise.resolve().then(loadData);
