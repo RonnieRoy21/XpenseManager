@@ -1,4 +1,5 @@
 import type { ApiConfig } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import {
     parseRecurringRule,
     parseRecurringRules,
@@ -9,7 +10,7 @@ import { requestJson, requestString } from './apiClient';
 
 export async function getRecurringRules(config: ApiConfig): Promise<RecurringRule[]> {
     return parseRecurringRules(
-        await requestJson(config, '/api/v1/recurring-rules/all'),
+        await requestJson(config, API_ENDPOINTS.recurringRules.all),
     );
 }
 
@@ -18,7 +19,7 @@ export async function createRecurringRule(
     userId: string,
     input: RecurringRuleInput,
 ): Promise<RecurringRule> {
-    const response = await requestJson(config, '/api/v1/recurring-rules/new', {
+    const response = await requestJson(config, API_ENDPOINTS.recurringRules.create, {
         method: 'POST',
         body: JSON.stringify({ id: null, user_id: userId, ...input }),
     });
@@ -29,5 +30,5 @@ export async function deleteRecurringRule(
     config: ApiConfig,
     id: number,
 ): Promise<string> {
-    return requestString(config, `/api/v1/recurring-rules/delete/${id}`);
+    return requestString(config, API_ENDPOINTS.recurringRules.delete(id));
 }

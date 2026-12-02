@@ -1,4 +1,5 @@
 import type { ApiConfig } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import { parseTransactions, type Transaction } from '../models/transaction';
 import { getBudgets, getCategories } from './budgetService';
 import { getRecurringRules } from './recurringRuleService';
@@ -92,8 +93,8 @@ export async function getOverviewData(config: ApiConfig): Promise<OverviewData> 
     const [budgets, categories, transactionResponse, goalResponse, recurringRules] = await Promise.all([
         getBudgets(config),
         getCategories(config),
-        requestJson(config, '/api/v1/transactions/all'),
-        requestJson(config, '/api/v1/goals/all'),
+        requestJson(config, API_ENDPOINTS.transactions.all),
+        requestJson(config, API_ENDPOINTS.goals.all),
         getRecurringRules(config),
     ]);
     return {

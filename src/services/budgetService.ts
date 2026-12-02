@@ -7,15 +7,16 @@ import {
     type BudgetInput,
     type Category,
 } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import { requestJson, requestString } from './apiClient';
 
 export async function getBudgets(config: ApiConfig): Promise<Budget[]> {
-    const response = await requestJson(config, '/api/v1/budgets/all');
+    const response = await requestJson(config, API_ENDPOINTS.budgets.all);
     return parseBudgets(response);
 }
 
 export async function getCategories(config: ApiConfig): Promise<Category[]> {
-    const response = await requestJson(config, '/api/v1/categories/all');
+    const response = await requestJson(config, API_ENDPOINTS.categories.all);
     return parseCategories(response);
 }
 
@@ -24,7 +25,7 @@ export async function createBudget(
     userId: string,
     input: BudgetInput,
 ): Promise<Budget> {
-    const response = await requestJson(config, '/api/v1/budgets/new', {
+    const response = await requestJson(config, API_ENDPOINTS.budgets.create, {
         method: 'POST',
         body: JSON.stringify({
             id: null,
@@ -48,7 +49,7 @@ export async function updateBudget(
     });
     const response = await requestJson(
         config,
-        `/api/v1/budgets/new/${id}?${query.toString()}`,
+        `${API_ENDPOINTS.budgets.update(id)}?${query.toString()}`,
         { method: 'PUT' },
     );
     return parseBudget(response);
@@ -58,5 +59,5 @@ export async function deleteBudget(
     config: ApiConfig,
     id: number,
 ): Promise<string> {
-    return requestString(config, `/api/v1/budgets/delete/${id}`);
+    return requestString(config, API_ENDPOINTS.budgets.delete(id));
 }

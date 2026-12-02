@@ -10,11 +10,7 @@ import {
 import { type Profile, type SignUpInput } from '../models/auth';
 import { getProfile, signIn, signUp } from '../services/authService';
 import type { ApiConfig } from '../models/budget';
-
-export const DEFAULT_API_URL =
-    'https://xpensemanager-qkyn.onrender.com';
-
-const API_BASE_URL = import.meta.env.DEV ? '' : DEFAULT_API_URL;
+import { API_BASE_URL } from '../config/api';
 
 const TOKEN_STORAGE_KEY = 'xpensemanager_access_token';
 const USER_STORAGE_KEY = 'xpensemanager_user_id';

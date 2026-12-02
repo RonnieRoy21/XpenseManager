@@ -5,11 +5,12 @@ import {
     type MpesaDraft,
     type MpesaDraftInput,
 } from '../models/mpesaDraft';
+import { API_ENDPOINTS } from '../config/api';
 import { requestJson, requestString } from './apiClient';
 
 export async function getMpesaDrafts(config: ApiConfig): Promise<MpesaDraft[]> {
     return parseMpesaDrafts(
-        await requestJson(config, '/api/v1/mpesa/drafts/all')
+        await requestJson(config, API_ENDPOINTS.mpesaDrafts.all)
     );
 }
 
@@ -18,7 +19,7 @@ export async function submitMpesaDraft(
     userId: string,
     input: MpesaDraftInput
 ): Promise<MpesaDraft> {
-    const response = await requestJson(config, '/api/v1/mpesa/drafts/submit', {
+    const response = await requestJson(config, API_ENDPOINTS.mpesaDrafts.submit, {
         method: 'POST',
         body: JSON.stringify({
             id: null,
@@ -44,7 +45,7 @@ export async function confirmMpesaDraft(
     });
     const response = await requestJson(
         config,
-        `/api/v1/mpesa/drafts/confirm/${id}?${query.toString()}`,
+        `${API_ENDPOINTS.mpesaDrafts.confirm(id)}?${query.toString()}`,
         { method: 'POST' }
     );
     return parseMpesaDraft(response);
@@ -54,5 +55,5 @@ export async function deleteMpesaDraft(
     config: ApiConfig,
     id: number
 ): Promise<string> {
-    return requestString(config, `/api/v1/mpesa/drafts/delete/${id}`);
+    return requestString(config, API_ENDPOINTS.mpesaDrafts.delete(id));
 }

@@ -1,4 +1,5 @@
 import type { ApiConfig } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import {
     parseGoal,
     parseGoalContribution,
@@ -15,7 +16,7 @@ export type NewGoalInput = {
 };
 
 export async function getGoals(config: ApiConfig): Promise<Goal[]> {
-    const response = await requestJson(config, '/api/v1/goals/all');
+    const response = await requestJson(config, API_ENDPOINTS.goals.all);
     return parseGoals(response);
 }
 
@@ -24,7 +25,7 @@ export async function createGoal(
     userId: string,
     input: NewGoalInput,
 ): Promise<Goal> {
-    const response = await requestJson(config, '/api/v1/goals/', {
+    const response = await requestJson(config, API_ENDPOINTS.goals.create, {
         method: 'POST',
         body: JSON.stringify({
             id: null,
@@ -45,7 +46,7 @@ export async function contributeToGoal(
     const query = new URLSearchParams({ amount: String(amount), date });
     const response = await requestJson(
         config,
-        `/api/v1/goals/contributions/${encodeURIComponent(String(id))}?${query.toString()}`,
+        `${API_ENDPOINTS.goals.contribute(id)}?${query.toString()}`,
         { method: 'POST' },
     );
     return parseGoalContribution(response);
@@ -57,6 +58,6 @@ export async function deleteGoal(
 ): Promise<string> {
     return requestString(
         config,
-        `/api/v1/goals/delete/${encodeURIComponent(String(id))}`,
+        API_ENDPOINTS.goals.delete(id),
     );
 }

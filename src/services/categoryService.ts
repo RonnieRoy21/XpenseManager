@@ -1,4 +1,5 @@
 import type { ApiConfig } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import {
     parseManagementCategories,
     parseManagementCategory,
@@ -19,7 +20,7 @@ export type EditCategoryInput = NewCategoryInput & {
 export async function getManagementCategories(
     config: ApiConfig,
 ): Promise<ManagementCategory[]> {
-    const response = await requestJson(config, '/api/v1/categories/all');
+    const response = await requestJson(config, API_ENDPOINTS.categories.all);
     return parseManagementCategories(response);
 }
 
@@ -28,7 +29,7 @@ export async function createCategory(
     userId: string,
     input: NewCategoryInput,
 ): Promise<ManagementCategory> {
-    const response = await requestJson(config, '/api/v1/categories/new', {
+    const response = await requestJson(config, API_ENDPOINTS.categories.create, {
         method: 'POST',
         body: JSON.stringify({ id: null, user_id: userId, ...input }),
     });
@@ -48,7 +49,7 @@ export async function updateCategory(
     });
     const response = await requestJson(
         config,
-        `/api/v1/categories/edit/${encodeURIComponent(String(id))}?${query.toString()}`,
+        `${API_ENDPOINTS.categories.update(id)}?${query.toString()}`,
         { method: 'PATCH' },
     );
     return parseManagementCategory(response);
@@ -60,6 +61,6 @@ export async function deleteCategory(
 ): Promise<string> {
     return requestString(
         config,
-        `/api/v1/categories/delete/${encodeURIComponent(String(id))}`,
+        API_ENDPOINTS.categories.delete(id),
     );
 }

@@ -1,18 +1,19 @@
 import type { ApiConfig } from '../models/budget';
+import { API_ENDPOINTS } from '../config/api';
 import { requestJson, requestString } from './apiClient';
 
 const HEALTH_PATHS = [
-    { label: 'Core API', path: '/api/v1/health' },
-    { label: 'Alerts', path: '/api/v1/alerts/health' },
-    { label: 'Analytics', path: '/api/v1/analytics/health' },
-    { label: 'Budgets', path: '/api/v1/budgets/health' },
-    { label: 'Categories', path: '/api/v1/categories/health' },
-    { label: 'Goals', path: '/api/v1/goals/health' },
-    { label: 'Insights', path: '/api/v1/insights/health' },
-    { label: 'M-Pesa drafts', path: '/api/v1/mpesa/drafts/health' },
-    { label: 'Receipts', path: '/api/v1/receipts/health' },
-    { label: 'Recurring rules', path: '/api/v1/recurring-rules/health' },
-    { label: 'Transactions', path: '/api/v1/transactions/health' },
+    { label: 'Core API', path: API_ENDPOINTS.health.core },
+    { label: 'Alerts', path: API_ENDPOINTS.health.alerts },
+    { label: 'Analytics', path: API_ENDPOINTS.health.analytics },
+    { label: 'Budgets', path: API_ENDPOINTS.health.budgets },
+    { label: 'Categories', path: API_ENDPOINTS.health.categories },
+    { label: 'Goals', path: API_ENDPOINTS.health.goals },
+    { label: 'Insights', path: API_ENDPOINTS.health.insights },
+    { label: 'M-Pesa drafts', path: API_ENDPOINTS.health.mpesaDrafts },
+    { label: 'Receipts', path: API_ENDPOINTS.health.receipts },
+    { label: 'Recurring rules', path: API_ENDPOINTS.health.recurringRules },
+    { label: 'Transactions', path: API_ENDPOINTS.health.transactions },
 ];
 
 export type HealthResult = {
@@ -62,13 +63,13 @@ export async function updateNotificationSettings(
     const query = new URLSearchParams();
     budgetThresholds.forEach((value) => query.append('budget_thresholds', String(value)));
     query.set('bill_reminders_enabled', String(billRemindersEnabled));
-    return requestJson(config, `/api/v1/alerts/settings?${query.toString()}`, {
+    return requestJson(config, `${API_ENDPOINTS.alerts.settings}?${query.toString()}`, {
         method: 'PUT',
     });
 }
 
 export async function registerCurrentDevice(config: ApiConfig): Promise<unknown> {
-    return requestJson(config, '/api/v1/alerts/devices/register', {
+    return requestJson(config, API_ENDPOINTS.alerts.registerDevice, {
         method: 'PUT',
     });
 }
@@ -79,6 +80,6 @@ export async function unregisterDevice(
 ): Promise<string> {
     return requestString(
         config,
-        `/api/v1/alerts/devices/delete/${encodeURIComponent(pushToken)}`,
+        API_ENDPOINTS.alerts.deleteDevice(pushToken),
     );
 }
