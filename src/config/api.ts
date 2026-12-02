@@ -1,8 +1,4 @@
-const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-
-export const API_BASE_URL = (
-    configuredApiBaseUrl || 'https://xpensemanager-qkyn.onrender.com/api/v1'
-).replace(/\/+$/, '');
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const API_ENDPOINTS = {
     health: {
