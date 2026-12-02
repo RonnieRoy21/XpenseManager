@@ -97,6 +97,39 @@
     flex: 1;
 }
 
+.registered-device-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.registered-device-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid #edf0ed;
+}
+
+.registered-device-row > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.registered-device-row strong {
+    color: #47574c;
+    font-size: 10px;
+}
+
+.registered-device-row span {
+    color: #9aa39c;
+    font-size: 9px;
+}
+
 .settings-health-card {
     grid-column: 1 / -1;
 }

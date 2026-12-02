@@ -33,8 +33,17 @@ npm ci
 npm run dev
 ```
 
-The app connects to its configured XpenseManager API. The API target is fixed in
-the application and cannot be changed from the sign-in page or Settings.
+The API base URL is configured with `VITE_API_BASE_URL` in the frontend root
+`.env` file. It defaults to the deployed Render API when the variable is unset.
+For local development, use:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
+
+Restart the Vite dev server after changing `.env`. For a phone accessing a
+local backend, replace `127.0.0.1` with the computer's LAN IP. Do not put
+secrets in Vite environment variables; they are embedded in the frontend.
 
 ## Verify
 
@@ -53,6 +62,10 @@ Serve it over HTTPS, or use `npm run preview` on localhost, then choose
 **Install MyAuditor** from the browser menu. The service worker caches the
 app shell and static assets only; financial API responses are not cached, so
 sign-in and account data still require a network connection.
+
+Notification schedules and device tokens are managed through the authenticated
+alerts API. Installing this PWA does not itself generate a push token or enable
+push delivery; configure a push provider and its delivery worker separately.
 
 ## Deploy as a Render Static Site
 

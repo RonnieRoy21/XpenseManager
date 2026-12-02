@@ -1,4 +1,8 @@
-export const API_BASE_URL = 'https://xpensemanager-qkyn.onrender.com/api/v1';
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+
+export const API_BASE_URL = (
+    configuredApiBaseUrl || 'https://xpensemanager-qkyn.onrender.com/api/v1'
+).replace(/\/+$/, '');
 
 export const API_ENDPOINTS = {
     health: {
@@ -21,6 +25,7 @@ export const API_ENDPOINTS = {
     },
     alerts: {
         settings: '/alerts/settings',
+        devices: '/alerts/devices',
         registerDevice: '/alerts/devices/register',
         deleteDevice: (pushToken: string) =>
             `/alerts/devices/delete/${encodeURIComponent(pushToken)}`,
@@ -62,8 +67,7 @@ export const API_ENDPOINTS = {
     },
     receipts: {
         upload: '/receipts/upload',
-        view: (transactionId: number) =>
-            `/receipts/view/${transactionId}`,
+        view: (transactionId: number) => `/receipts/view/${transactionId}`,
     },
     recurringRules: {
         all: '/recurring-rules/all',

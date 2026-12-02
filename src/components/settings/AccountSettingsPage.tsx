@@ -1,20 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Profile } from '../../models/auth';
 import type { ApiConfig } from '../../models/budget';
 import {
     checkApiHealth,
+    getNotificationSettings,
+    getRegisteredDevices,
     registerCurrentDevice,
     unregisterDevice,
     updateNotificationSettings,
     type HealthResult,
+    type RegisteredDevice,
 } from '../../services/accountService';
 import { Icon } from '../budget/icons';
-
-function describeResult(value: unknown): string {
-    if (typeof value === 'string') return value;
-    if (value === null) return 'The endpoint returned no data.';
-    return JSON.stringify(value);
-}
 
 export default function AccountSettingsPage({
     config,
@@ -28,11 +25,49 @@ export default function AccountSettingsPage({
     const [thresholdText, setThresholdText] = useState('');
     const [billRemindersEnabled, setBillRemindersEnabled] = useState(false);
     const [pushToken, setPushToken] = useState('');
+    const [devicePlatform, setDevicePlatform] =
+        useState<RegisteredDevice['platform']>('android');
+    const [devices, setDevices] = useState<RegisteredDevice[]>([]);
     const [health, setHealth] = useState<HealthResult[]>([]);
+    const [loadedConfigKey, setLoadedConfigKey] = useState('');
     const [checking, setChecking] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+    const apiBaseUrl = config.baseUrl;
+    const apiToken = config.token;
+    const configKey = JSON.stringify([apiBaseUrl, apiToken]);
+    const loadingNotifications = loadedConfigKey !== configKey;
+
+    useEffect(() => {
+        let current = true;
+        const requestConfig = { baseUrl: apiBaseUrl, token: apiToken };
+        Promise.all([
+            getNotificationSettings(requestConfig),
+            getRegisteredDevices(requestConfig),
+        ])
+            .then(([settings, registeredDevices]) => {
+                if (!current) return;
+                setError('');
+                setThresholdText(settings.budget_thresholds.join(', '));
+                setBillRemindersEnabled(settings.bill_reminders_enabled);
+                setDevices(registeredDevices);
+            })
+            .catch((settingsError: unknown) => {
+                if (!current) return;
+                setError(
+                    settingsError instanceof Error
+                        ? settingsError.message
+                        : 'Unable to load notification settings.',
+                );
+            })
+            .finally(() => {
+                if (current) setLoadedConfigKey(configKey);
+            });
+        return () => {
+            current = false;
+        };
+    }, [apiBaseUrl, apiToken, configKey]);
 
     async function checkHealth() {
         setError('');
@@ -69,12 +104,14 @@ export default function AccountSettingsPage({
 
         setBusy(true);
         try {
-            const result = await updateNotificationSettings(
+            const settings = await updateNotificationSettings(
                 config,
                 thresholds,
                 billRemindersEnabled,
             );
-            setNotice(describeResult(result));
+            setThresholdText(settings.budget_thresholds.join(', '));
+            setBillRemindersEnabled(settings.bill_reminders_enabled);
+            setNotice('Notification settings saved.');
         } catch (alertError) {
             setError(
                 alertError instanceof Error
@@ -86,12 +123,30 @@ export default function AccountSettingsPage({
         }
     }
 
-    async function registerDevice() {
+    async function registerDevice(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
         setError('');
         setNotice('');
+        const token = pushToken.trim();
+        if (!token) {
+            setError('Enter the push token to register this device.');
+            return;
+        }
         setBusy(true);
         try {
-            setNotice(describeResult(await registerCurrentDevice(config)));
+            const registeredDevice = await registerCurrentDevice(
+                config,
+                token,
+                devicePlatform,
+            );
+            setDevices((currentDevices) => [
+                registeredDevice,
+                ...currentDevices.filter(
+                    (device) => device.push_token !== registeredDevice.push_token,
+                ),
+            ]);
+            setPushToken('');
+            setNotice('Device registered.');
         } catch (deviceError) {
             setError(
                 deviceError instanceof Error
@@ -103,17 +158,15 @@ export default function AccountSettingsPage({
         }
     }
 
-    async function removeDevice(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    async function removeDevice(token: string) {
         setError('');
         setNotice('');
-        if (!pushToken.trim()) {
-            setError('Enter the push token to unregister.');
-            return;
-        }
         setBusy(true);
         try {
-            setNotice(await unregisterDevice(config, pushToken.trim()));
+            setNotice(await unregisterDevice(config, token));
+            setDevices((currentDevices) =>
+                currentDevices.filter((device) => device.push_token !== token),
+            );
         } catch (deviceError) {
             setError(
                 deviceError instanceof Error
@@ -179,6 +232,7 @@ export default function AccountSettingsPage({
                                 value={thresholdText}
                                 onChange={(event) => setThresholdText(event.target.value)}
                                 placeholder="50, 80, 100"
+                                disabled={loadingNotifications}
                             />
                             <small>Comma-separated whole numbers from 0 to 100.</small>
                         </label>
@@ -187,10 +241,13 @@ export default function AccountSettingsPage({
                                 type="checkbox"
                                 checked={billRemindersEnabled}
                                 onChange={(event) => setBillRemindersEnabled(event.target.checked)}
+                                disabled={loadingNotifications}
                             />
                             <span>Enable bill reminders</span>
                         </label>
-                        <button className="primary-button" type="submit" disabled={busy}>Save notifications</button>
+                        <button className="primary-button" type="submit" disabled={busy || loadingNotifications}>
+                            {loadingNotifications ? 'Loading…' : 'Save notifications'}
+                        </button>
                     </form>
                 </article>
 
@@ -198,25 +255,69 @@ export default function AccountSettingsPage({
                     <div className="panel-heading">
                         <div>
                             <h2>Device notifications</h2>
-                            <p>Use the backend's device registration endpoints.</p>
+                            <p>Register and remove push-provider tokens for your devices.</p>
                         </div>
                     </div>
                     <div className="settings-card-body settings-form">
-                        <button className="secondary-button" type="button" onClick={() => void registerDevice()} disabled={busy}>
-                            Register this device
-                        </button>
-                        <form className="device-unregister-form" onSubmit={(event) => void removeDevice(event)}>
+                        <form className="settings-form" onSubmit={(event) => void registerDevice(event)}>
                             <label className="form-field">
-                                <span>Push token to unregister</span>
+                                <span>Push token</span>
                                 <input
-                                    type="text"
+                                    type="password"
                                     value={pushToken}
                                     onChange={(event) => setPushToken(event.target.value)}
                                     autoComplete="off"
+                                    disabled={busy}
                                 />
                             </label>
-                            <button className="secondary-button" type="submit" disabled={busy}>Unregister device</button>
+                            <label className="form-field">
+                                <span>Platform</span>
+                                <select
+                                    value={devicePlatform}
+                                    onChange={(event) => {
+                                        const platform = event.target.value;
+                                        if (
+                                            platform === 'android' ||
+                                            platform === 'ios'
+                                        ) {
+                                            setDevicePlatform(platform);
+                                        }
+                                    }}
+                                    disabled={busy}
+                                >
+                                    <option value="android">Android</option>
+                                    <option value="ios">iOS</option>
+                                </select>
+                            </label>
+                            <small className="settings-small">
+                                This API accepts Android/iOS provider tokens. Installing the PWA alone does not create one.
+                            </small>
+                            <button className="secondary-button" type="submit" disabled={busy}>
+                                Register device
+                            </button>
                         </form>
+                        {devices.length === 0 ? (
+                            <div className="health-empty">No devices registered.</div>
+                        ) : (
+                            <div className="registered-device-list">
+                                {devices.map((device) => (
+                                    <div className="registered-device-row" key={device.push_token}>
+                                        <div>
+                                            <strong>{device.platform.toUpperCase()}</strong>
+                                            <span>Last active {new Date(device.last_seen_at).toLocaleString()}</span>
+                                        </div>
+                                        <button
+                                            className="secondary-button"
+                                            type="button"
+                                            onClick={() => void removeDevice(device.push_token)}
+                                            disabled={busy}
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </article>
 
